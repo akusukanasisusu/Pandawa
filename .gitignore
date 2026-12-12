@@ -1,0 +1,8 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+# your personal plan files (remove this line if you want to commit a plan)
+pandawa.json
