@@ -8,7 +8,31 @@ version = "0.1.0"
 description = "A command-line photoshoot planner: shot lists, gear, budget, and a golden-hour-aware schedule."
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = []
+license = { text = "MIT" }
+authors = [{ name = "akusukanasisusu" }]
+keywords = ["photography", "photoshoot", "cosplay", "planner", "golden-hour", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics",
+]
+# Windows has no system timezone database; this is only installed there.
+dependencies = ["tzdata; sys_platform == 'win32'"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "mypy>=1.8"]
+
+[project.urls]
+Homepage = "https://github.com/akusukanasisusu/Pandawa"
+Issues = "https://github.com/akusukanasisusu/Pandawa/issues"
 
 [project.scripts]
 pandawa = "pandawa.cli:main"
@@ -16,6 +40,13 @@ pandawa = "pandawa.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+pandawa = ["py.typed"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.mypy]
+files = ["src"]
+warn_redundant_casts = true

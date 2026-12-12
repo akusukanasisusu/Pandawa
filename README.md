@@ -1,8 +1,11 @@
 # Pandawa
 
+[![CI](https://github.com/akusukanasisusu/Pandawa/actions/workflows/ci.yml/badge.svg)](https://github.com/akusukanasisusu/Pandawa/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A command-line photoshoot planner. Keep your shot list, costume and gear checklist, and budget in one file, and let Pandawa build a shoot-day timeline around golden hour and blue hour for your location and date.
 
-Built for planning a first cosplay shoot, but it works for any photoshoot. No dependencies: it needs only Python 3.9+.
+Built for planning a first cosplay shoot, but it works for any photoshoot. Needs only Python 3.9 or newer, on Windows, macOS or Linux, and no other packages (on Windows, pip adds the small `tzdata` package for you). See a finished [example call sheet](docs/example-callsheet.md).
 
 ## Install
 
@@ -68,12 +71,37 @@ Your plan lives in `./pandawa.json`. Use `pandawa -f other.json ...` or set `PAN
 - Near the equator golden hour is short, often 40 to 50 minutes. Pandawa warns you when your golden-hour shots run past it, so you can trim or move shots to `any`.
 - Sun times use the NOAA solar approximation, good to about a minute. Treat them as planning times and arrive early.
 
+## Project layout
+
+```
+src/pandawa/
+  cli.py        command-line interface
+  models.py     Plan, Shot, GearItem, Expense
+  storage.py    load and save the JSON plan file
+  sun.py        sunrise, sunset, golden and blue hour
+  schedule.py   builds the shoot-day timeline
+  export.py     Markdown call sheet
+  money.py      "300k" / "1.5jt" parsing and Rp formatting
+  places.py     built-in Indonesian cities
+  starter.py    beginner shot list and gear checklist
+tests/          pytest suite
+docs/           example call sheet
+```
+
 ## Development
 
 ```bash
-python -m pytest
+pip install -e ".[dev]"
+python -m pytest      # tests
+python -m mypy        # type check
 ```
+
+CI runs both on Linux and Windows for every push. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Ideas for later
 
 Weather check for the shoot day, moodboard links per shot, a shared call sheet as PDF, and per-shot photographer notes.
+
+## License
+
+[MIT](LICENSE)

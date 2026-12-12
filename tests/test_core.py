@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 
 import pytest
 
@@ -72,6 +72,21 @@ def test_polar_day_has_no_sunset():
 @pytest.mark.parametrize("name,hours", [("WIB", 7), ("WITA", 8), ("WIT", 9), ("+07:00", 7), ("UTC-5", -5)])
 def test_get_tz_accepts_friendly_names(name, hours):
     assert get_tz(name).utcoffset(None) == timedelta(hours=hours)
+
+
+def test_indonesian_zones_work_without_a_system_tz_database(monkeypatch):
+    from zoneinfo import ZoneInfoNotFoundError
+
+    import pandawa.sun as sun_module
+
+    def no_database(name):
+        raise ZoneInfoNotFoundError(name)
+
+    monkeypatch.setattr(sun_module, "ZoneInfo", no_database)
+    assert get_tz("Asia/Jakarta").utcoffset(None) == timedelta(hours=7)
+    assert get_tz("Asia/Makassar").utcoffset(None) == timedelta(hours=8)
+    with pytest.raises(ValueError):
+        get_tz("Europe/Paris")
 
 
 def test_get_tz_rejects_unknown():

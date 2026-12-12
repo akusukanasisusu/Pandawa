@@ -23,6 +23,8 @@ GOLDEN_BOTTOM = -4.0
 BLUE_BOTTOM = -6.0
 
 _FIXED = {"WIB": 7, "WITA": 8, "WIT": 9}
+# Indonesia has no daylight saving, so these work even where the system has no timezone database (Windows).
+_INDONESIA_FALLBACK = {"ASIA/JAKARTA": "WIB", "ASIA/PONTIANAK": "WIB", "ASIA/MAKASSAR": "WITA", "ASIA/JAYAPURA": "WIT"}
 _OFFSET = re.compile(r"^(?:UTC|GMT)?\s*([+-])(\d{1,2})(?::?(\d{2}))?$", re.IGNORECASE)
 
 
@@ -39,6 +41,9 @@ def get_tz(name: str) -> tzinfo:
     try:
         return ZoneInfo(cleaned)
     except (ZoneInfoNotFoundError, ValueError):
+        alias = _INDONESIA_FALLBACK.get(cleaned.upper())
+        if alias:
+            return get_tz(alias)
         raise ValueError(f"unknown timezone {name!r} (try Asia/Jakarta, WIB, or +07:00)") from None
 
 

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import datetime as dt
 from dataclasses import asdict, dataclass, field, fields
-from datetime import date
 from typing import Any, Dict, List, Type, TypeVar
 
 LIGHTS = ("any", "golden", "blue")
@@ -58,8 +58,8 @@ class Plan:
     expenses: List[Expense] = field(default_factory=list)
 
     @property
-    def day(self) -> date:
-        return date.fromisoformat(self.date)
+    def day(self) -> dt.date:
+        return dt.date.fromisoformat(self.date)
 
     def next_id(self, items: List[Any]) -> int:
         return max((item.id for item in items), default=0) + 1
