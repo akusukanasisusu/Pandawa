@@ -6,10 +6,21 @@ import re
 
 _AMOUNT = re.compile(r"^(?:rp\.?\s*)?([0-9][0-9.,]*)\s*(k|rb|ribu|m|jt|juta)?$", re.IGNORECASE)
 _GROUPED = re.compile(r"^\d{1,3}([.,]\d{3})+$")
+MAX_AMOUNT = 10**15
 _MULTIPLIER = {"k": 1_000, "rb": 1_000, "ribu": 1_000, "m": 1_000_000, "jt": 1_000_000, "juta": 1_000_000}
 
 
 def parse_amount(text: str) -> int:
+    """Parse an amount, rejecting absurdly large ones. See `_parse` for the formats."""
+    if len(str(text)) > 40:
+        raise ValueError("amount is too long")
+    value = _parse(text)
+    if value > MAX_AMOUNT:
+        raise ValueError(f"amount {text!r} is too large")
+    return value
+
+
+def _parse(text: str) -> int:
     """Return whole currency units.
 
     Suffixes: k/rb/ribu = thousand, m/jt/juta = million. With a suffix, "." or ","
