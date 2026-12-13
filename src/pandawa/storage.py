@@ -27,18 +27,26 @@ def load(path: Path) -> Plan:
         raise PlanError(f"no plan found at {path}. Create one with: pandawa init \"My Shoot\"")
     try:
         return Plan.from_dict(json.loads(path.read_text(encoding="utf-8")))
-    except (json.JSONDecodeError, TypeError, KeyError) as exc:
+    except (ValueError, TypeError, KeyError, OverflowError, RecursionError) as exc:
         raise PlanError(f"{path} isn't a valid plan file ({exc})") from exc
 
 
 def save(plan: Plan, path: Path) -> None:
     """Write atomically so a crash can't leave a half-written plan."""
+    path = path.resolve()  # write through symlinks instead of replacing them
     path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        mode = path.stat().st_mode & 0o777
+    else:
+        umask = os.umask(0)
+        os.umask(umask)
+        mode = 0o666 & ~umask
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".pandawa-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             json.dump(plan.to_dict(), handle, indent=2, ensure_ascii=False)
             handle.write("\n")
+        os.chmod(tmp, mode)  # mkstemp creates files as 0600
         os.replace(tmp, path)
     except BaseException:
         if os.path.exists(tmp):

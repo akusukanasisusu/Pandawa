@@ -2,6 +2,15 @@
 
 All notable changes to Pandawa are listed here.
 
+## Unreleased
+
+- Fix crashes on huge amounts, extreme dates or durations, unreadable or unwritable paths, and malformed plan files.
+- Reject invalid plan values (light, minutes, coordinates, timezone offsets), and `--lat` without `--lon`.
+- Escape user text in the call sheet and strip control characters from loaded plans.
+- Keep file permissions and symlinks when saving; `export --out` can no longer overwrite the plan.
+- Repeated IDs in `done`, `pack`, `pay` and `rm` are counted once.
+- CI token is read-only.
+
 ## 0.1.0 - 2026-12-12
 
 First release.
