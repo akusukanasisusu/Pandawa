@@ -2,6 +2,10 @@
 
 All notable changes to Pandawa are listed here.
 
+## Unreleased
+
+- `pandawa serve`: a web dashboard with the day drawn against golden and blue hour, shot, gear and budget checklists, a sun-time explorer and call sheet copy or download. Standard library only, light and dark themes, works on phones.
+
 ## 0.1.0 - 2026-12-12
 
 First release.
