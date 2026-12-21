@@ -7,6 +7,14 @@ A command-line photoshoot planner. Keep your shot list, costume and gear checkli
 
 Built for planning a first cosplay shoot, but it works for any photoshoot. Needs only Python 3.9 or newer, on Windows, macOS or Linux, and no other packages (on Windows, pip adds the small `tzdata` package for you). See a finished [example call sheet](docs/example-callsheet.md).
 
+## Download the app (no terminal)
+
+Don't want to use a terminal? Download [**Pandawa.exe**](https://github.com/akusukanasisusu/Pandawa/releases/latest/download/Pandawa.exe) from the latest release and double-click it. The dashboard opens in your browser. There is nothing to install and no Python needed. Keep the black window open while you use Pandawa, and close it to stop.
+
+Your plan is saved in a `Pandawa` folder in your home folder, for example `C:\Users\you\Pandawa\pandawa.json`.
+
+The app isn't code-signed, so Windows may show a blue "Windows protected your PC" screen the first time. Click **More info**, then **Run anyway**.
+
 ## Install
 
 ```bash
@@ -110,6 +118,8 @@ pip install -e ".[dev]"
 python -m pytest      # tests
 python -m mypy        # type check
 ```
+
+To build the standalone app yourself: `pip install -e . pyinstaller`, then `pyinstaller packaging/pandawa.spec`. It makes `dist/Pandawa.exe` on Windows, and the same one-file app for your own system elsewhere. Publishing a GitHub release builds `Pandawa.exe` on Windows and attaches it to the release.
 
 CI runs both on Linux and Windows for every push. Changes are listed in the [changelog](CHANGELOG.md).
 
