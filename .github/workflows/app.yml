@@ -1,0 +1,48 @@
+name: Build app
+
+# Builds Pandawa.exe, the one-file app people can download and double-click.
+#   - on pull requests that touch the app: build it and run its self-test
+#   - by hand (Actions tab > Build app > Run workflow): the same, to try a build
+#   - when a GitHub release is published: build it and attach Pandawa.exe to that release
+
+on:
+  pull_request:
+    paths:
+      - "packaging/**"
+      - "src/**"
+      - "pyproject.toml"
+      - ".github/workflows/app.yml"
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write # needed to attach the file to a release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: python -m pip install -e . pyinstaller
+      - name: Build Pandawa.exe
+        run: python -m PyInstaller packaging/pandawa.spec
+      - name: Check the app starts and serves the dashboard
+        run: .\dist\Pandawa.exe --selftest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pandawa-windows
+          path: dist/Pandawa.exe
+      - name: Attach to the release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload $env:TAG dist/Pandawa.exe --clobber
