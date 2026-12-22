@@ -3,7 +3,7 @@
 [![CI](https://github.com/akusukanasisusu/Pandawa/actions/workflows/ci.yml/badge.svg)](https://github.com/akusukanasisusu/Pandawa/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A command-line photoshoot planner. Keep your shot list, costume and gear checklist, and budget in one file, and let Pandawa build a shoot-day timeline around golden hour and blue hour for your location and date.
+A photoshoot planner with a CLI, web dashboard, and standalone Windows app. Keep your shot list, costume and gear checklist, and budget in one file, and let Pandawa build a shoot-day timeline around golden hour and blue hour for your location and date.
 
 Built for planning a first cosplay shoot, but it works for any photoshoot. Needs only Python 3.9 or newer, on Windows, macOS or Linux, and no other packages (on Windows, pip adds the small `tzdata` package for you). See a finished [example call sheet](docs/example-callsheet.md).
 
@@ -107,6 +107,12 @@ src/pandawa/
   money.py      "300k" / "1.5jt" parsing and Rp formatting
   places.py     built-in Indonesian cities
   starter.py    beginner shot list and gear checklist
+packaging/
+  pandawa.spec    PyInstaller spec for the standalone app
+  pandawa_app.py  standalone Windows app entry point
+.github/workflows/
+  ci.yml        run tests and type checks on push and PR
+  app.yml       build Pandawa.exe on release
 tests/          pytest suite
 docs/           example call sheet
 ```
