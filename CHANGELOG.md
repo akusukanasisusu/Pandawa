@@ -4,6 +4,8 @@ All notable changes to Pandawa are listed here.
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-22
+
 - Fix crashes on huge amounts, extreme dates or durations, unreadable or unwritable paths, and malformed plan files.
 - Reject invalid plan values (light, minutes, coordinates, timezone offsets), and `--lat` without `--lon`.
 - Escape user text in the call sheet and strip control characters from loaded plans.
