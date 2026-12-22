@@ -26,6 +26,13 @@ def table(headers: Sequence[str], rows: Sequence[Sequence[object]]) -> str:
     return "\n".join(out)
 
 
+def md(text: str) -> str:
+    """Escape user text so it can't break a Markdown table or inject HTML."""
+    for char, safe in (("&", "&amp;"), ("<", "&lt;"), (">", "&gt;"), ("|", "\\|")):
+        text = text.replace(char, safe)
+    return text
+
+
 def box(done: bool) -> str:
     return "[x]" if done else "[ ]"
 

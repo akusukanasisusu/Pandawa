@@ -4,6 +4,12 @@ All notable changes to Pandawa are listed here.
 
 ## Unreleased
 
+- Fix crashes on huge amounts, extreme dates or durations, unreadable or unwritable paths, and malformed plan files.
+- Reject invalid plan values (light, minutes, coordinates, timezone offsets), and `--lat` without `--lon`.
+- Escape user text in the call sheet and strip control characters from loaded plans.
+- Keep file permissions and symlinks when saving; `export --out` can no longer overwrite the plan.
+- Repeated IDs in `done`, `pack`, `pay` and `rm` are counted once.
+- CI token is read-only.
 - Standalone app: `Pandawa.exe` is a single file you double-click to open the dashboard, with no Python or terminal needed. It is built on Windows and attached to each GitHub release.
 - `pandawa serve`: a web dashboard with the day drawn against golden and blue hour, shot, gear and budget checklists, a sun-time explorer and call sheet copy or download. Standard library only, light and dark themes, works on phones.
 

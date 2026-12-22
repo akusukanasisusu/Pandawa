@@ -36,7 +36,10 @@ def get_tz(name: str) -> tzinfo:
     match = _OFFSET.match(cleaned)
     if match:
         sign = 1 if match.group(1) == "+" else -1
-        delta = timedelta(hours=int(match.group(2)), minutes=int(match.group(3) or 0))
+        hours, minutes = int(match.group(2)), int(match.group(3) or 0)
+        if hours > 14 or minutes > 59:
+            raise ValueError(f"timezone offset {name!r} is out of range (-14:00 to +14:00)")
+        delta = timedelta(hours=hours, minutes=minutes)
         return timezone(sign * delta)
     try:
         return ZoneInfo(cleaned)

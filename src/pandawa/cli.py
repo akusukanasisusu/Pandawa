@@ -11,7 +11,7 @@ from typing import List, Optional, Sequence
 from . import __version__, starter
 from .export import render_markdown
 from .fmt import box, budget_summary, hhmm, money, table, window
-from .models import GEAR_CATEGORIES, LIGHTS, Expense, GearItem, Plan, Shot
+from .models import GEAR_CATEGORIES, LIGHTS, MAX_MINUTES, Expense, GearItem, Plan, Shot
 from .money import parse_amount
 from .places import lookup
 from .schedule import SESSIONS, build_schedule
@@ -50,6 +50,20 @@ def _non_negative_int(text: str) -> int:
     return value
 
 
+def _minutes(text: str) -> int:
+    value = _non_negative_int(text)
+    if value > MAX_MINUTES:
+        raise argparse.ArgumentTypeError(f"must be {MAX_MINUTES} minutes or less")
+    return value
+
+
+def _shot_minutes(text: str) -> int:
+    value = _minutes(text)
+    if value == 0:
+        raise argparse.ArgumentTypeError("must be greater than 0")
+    return value
+
+
 def _find(items: Sequence, item_id: int, noun: str):
     for item in items:
         if item.id == item_id:
@@ -58,7 +72,7 @@ def _find(items: Sequence, item_id: int, noun: str):
 
 
 def _remove(items: List, ids: Sequence[int], noun: str) -> None:
-    for item_id in ids:
+    for item_id in dict.fromkeys(ids):  # ignore repeated ids
         items.remove(_find(items, item_id, noun))
 
 
@@ -68,6 +82,8 @@ def cmd_init(args: argparse.Namespace, path: Path) -> None:
     if path.exists() and not args.force:
         raise PlanError(f"{path} already exists (use --force to overwrite it)")
     lat, lon, tz = args.lat, args.lon, args.tz
+    if (lat is None) != (lon is None):
+        raise ValueError("pass both --lat and --lon, or neither")
     if lat is None or lon is None:
         city = lookup(args.location)
         if not city:
@@ -75,8 +91,8 @@ def cmd_init(args: argparse.Namespace, path: Path) -> None:
         lat, lon = city[0], city[1]
         tz = tz or city[2]
     tz = tz or "Asia/Jakarta"
-    get_tz(tz)  # fail early on a bad timezone
     day = _date(args.date) if args.date else date.today()
+    compute(day, lat, lon, get_tz(tz))  # fail early on a bad timezone, date or coordinates
     plan = Plan(
         name=args.name,
         date=day.isoformat(),
@@ -132,12 +148,12 @@ def cmd_shot(args: argparse.Namespace, path: Path) -> None:
         print(f"\n{sum(s.minutes for s in plan.shots if not s.done)} min of shooting still to do.")
         return
     elif args.action == "done":
-        for shot_id in args.ids:
+        for shot_id in dict.fromkeys(args.ids):
             _find(plan.shots, shot_id, "shot").done = not args.undo
-        print(f"Marked {len(args.ids)} shot(s) {'not done' if args.undo else 'done'}.")
+        print(f"Marked {len(set(args.ids))} shot(s) {'not done' if args.undo else 'done'}.")
     elif args.action == "rm":
         _remove(plan.shots, args.ids, "shot")
-        print(f"Removed {len(args.ids)} shot(s).")
+        print(f"Removed {len(set(args.ids))} shot(s).")
     save(plan, path)
 
 
@@ -157,12 +173,12 @@ def cmd_gear(args: argparse.Namespace, path: Path) -> None:
         print(f"\nStill to pack: {len(missing)}")
         return
     elif args.action == "pack":
-        for gear_id in args.ids:
+        for gear_id in dict.fromkeys(args.ids):
             _find(plan.gear, gear_id, "gear item").packed = not args.undo
-        print(f"Marked {len(args.ids)} item(s) {'unpacked' if args.undo else 'packed'}.")
+        print(f"Marked {len(set(args.ids))} item(s) {'unpacked' if args.undo else 'packed'}.")
     elif args.action == "rm":
         _remove(plan.gear, args.ids, "gear item")
-        print(f"Removed {len(args.ids)} item(s).")
+        print(f"Removed {len(set(args.ids))} item(s).")
     save(plan, path)
 
 
@@ -185,12 +201,12 @@ def cmd_budget(args: argparse.Namespace, path: Path) -> None:
             print(f"Budget {money(plan, plan.budget)} | left {money(plan, remaining)}{note}")
         return
     elif args.action == "pay":
-        for expense_id in args.ids:
+        for expense_id in dict.fromkeys(args.ids):
             _find(plan.expenses, expense_id, "expense").paid = not args.undo
-        print(f"Marked {len(args.ids)} expense(s) {'unpaid' if args.undo else 'paid'}.")
+        print(f"Marked {len(set(args.ids))} expense(s) {'unpaid' if args.undo else 'paid'}.")
     elif args.action == "rm":
         _remove(plan.expenses, args.ids, "expense")
-        print(f"Removed {len(args.ids)} expense(s).")
+        print(f"Removed {len(set(args.ids))} expense(s).")
     save(plan, path)
 
 
@@ -241,6 +257,8 @@ def cmd_export(args: argparse.Namespace, path: Path) -> None:
     times, slots, warnings = _timeline(args, plan)
     text = render_markdown(plan, times, slots, warnings, args.session)
     if args.out:
+        if Path(args.out).resolve() == path.resolve():
+            raise ValueError("--out is the plan file itself; choose a different file")
         Path(args.out).write_text(text, encoding="utf-8")
         print(f"Wrote {args.out}")
     else:
@@ -257,9 +275,9 @@ def cmd_serve(args: argparse.Namespace, path: Path) -> None:
 
 def _add_session_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--session", choices=SESSIONS, default="evening", help="shoot at sunset (evening) or sunrise (morning)")
-    p.add_argument("--prep", type=_non_negative_int, default=90, help="minutes for makeup and costume before the first shot")
-    p.add_argument("--travel", type=_non_negative_int, default=0, help="minutes of travel before prep")
-    p.add_argument("--wrap", type=_non_negative_int, default=30, help="minutes to pack up after the last shot")
+    p.add_argument("--prep", type=_minutes, default=90, help="minutes for makeup and costume before the first shot")
+    p.add_argument("--travel", type=_minutes, default=0, help="minutes of travel before prep")
+    p.add_argument("--wrap", type=_minutes, default=30, help="minutes to pack up after the last shot")
 
 
 def _add_ids(p: argparse.ArgumentParser, undo: Optional[str] = None) -> None:
@@ -300,7 +318,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pose", default="")
     p.add_argument("--angle", default="")
     p.add_argument("--lens", default="")
-    p.add_argument("--minutes", type=_positive_int, default=15)
+    p.add_argument("--minutes", type=_shot_minutes, default=15)
     p.add_argument("--light", choices=LIGHTS, default="any", help="which light this shot needs")
     p.add_argument("--ref", default="", help="reference image link or note")
     shot.add_parser("list", help="show all shots")
@@ -364,7 +382,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     try:
         args.func(args, resolve_path(args.file))
-    except (PlanError, ValueError) as exc:
+    except (PlanError, ValueError, OverflowError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     return 0
