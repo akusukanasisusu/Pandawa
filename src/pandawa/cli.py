@@ -265,6 +265,12 @@ def cmd_export(args: argparse.Namespace, path: Path) -> None:
         sys.stdout.write(text)
 
 
+def cmd_serve(args: argparse.Namespace, path: Path) -> None:
+    from .server import serve
+
+    serve(path, args.host, args.port, not args.no_browser)
+
+
 # ------------------------------------------------------------------ parser
 
 def _add_session_options(p: argparse.ArgumentParser) -> None:
@@ -361,6 +367,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", help="file to write (default: print to the screen)")
     _add_session_options(p)
     p.set_defaults(func=cmd_export)
+
+    p = sub.add_parser("serve", help="open the web dashboard in your browser")
+    p.add_argument("--host", default="127.0.0.1", help="address to listen on (default: this computer only)")
+    p.add_argument("--port", type=int, default=8765, help="port to listen on (default: 8765)")
+    p.add_argument("--no-browser", action="store_true", help="don't open the browser automatically")
+    p.set_defaults(func=cmd_serve)
 
     return parser
 

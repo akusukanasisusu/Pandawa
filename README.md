@@ -7,6 +7,14 @@ A command-line photoshoot planner. Keep your shot list, costume and gear checkli
 
 Built for planning a first cosplay shoot, but it works for any photoshoot. Needs only Python 3.9 or newer, on Windows, macOS or Linux, and no other packages (on Windows, pip adds the small `tzdata` package for you). See a finished [example call sheet](docs/example-callsheet.md).
 
+## Download the app (no terminal)
+
+Don't want to use a terminal? Download [**Pandawa.exe**](https://github.com/akusukanasisusu/Pandawa/releases/latest/download/Pandawa.exe) from the latest release and double-click it. The dashboard opens in your browser. There is nothing to install and no Python needed. Keep the black window open while you use Pandawa, and close it to stop.
+
+Your plan is saved in a `Pandawa` folder in your home folder, for example `C:\Users\you\Pandawa\pandawa.json`.
+
+The app isn't code-signed, so Windows may show a blue "Windows protected your PC" screen the first time. Click **More info**, then **Run anyway**.
+
 ## Install
 
 ```bash
@@ -56,12 +64,25 @@ pandawa export --out callsheet.md    # send this to your photographer
 | `sun` | Sunrise, sunset, golden hour, blue hour (works without a plan too) |
 | `schedule` | Timeline for the shoot day. `--session evening\|morning`, `--prep`, `--travel`, `--wrap` |
 | `export` | Markdown call sheet with light times, timeline, shots, gear, budget |
+| `serve` | Open the web dashboard (`--port`, `--host`, `--no-browser`) |
 
 `done`, `pack` and `pay` accept several IDs and an `--undo` flag.
 
 Amounts understand how people type them: `300k`, `750rb`, `1.5jt`, `2m`, `2500000`, `Rp 2.500.000`.
 
 Your plan lives in `./pandawa.json`. Use `pandawa -f other.json ...` or set `PANDAWA_FILE` to keep one file per shoot. Timezones can be `Asia/Jakarta`, `WIB`, `WITA`, `WIT` or an offset like `+07:00`.
+
+## Web dashboard
+
+```bash
+pandawa serve        # opens http://localhost:8765 in your browser
+```
+
+Everything the command line can do, in a calm, phone-friendly page: create a plan, see your day drawn against the sky (night, blue hour, golden hour, daylight), tick off shots and gear, track the budget, explore sun times for other dates, and copy or download the call sheet. It works on the same `pandawa.json` as the terminal, so you can mix both. Light and dark themes follow your system, with a button to switch.
+
+- It needs no extra packages and makes no network requests.
+- It listens on this computer only. `--host 0.0.0.0` lets your phone on the same Wi-Fi open it on shoot day, but then anyone on that network can change your plan.
+- Use `-f other.json serve` to open a different plan.
 
 ## How the schedule works
 
@@ -76,6 +97,8 @@ Your plan lives in `./pandawa.json`. Use `pandawa -f other.json ...` or set `PAN
 ```
 src/pandawa/
   cli.py        command-line interface
+  server.py     web dashboard: JSON API and static files
+  web/          dashboard page (HTML, CSS, JavaScript)
   models.py     Plan, Shot, GearItem, Expense
   storage.py    load and save the JSON plan file
   sun.py        sunrise, sunset, golden and blue hour
@@ -95,6 +118,8 @@ pip install -e ".[dev]"
 python -m pytest      # tests
 python -m mypy        # type check
 ```
+
+To build the standalone app yourself: `pip install -e . pyinstaller`, then `pyinstaller packaging/pandawa.spec`. It makes `dist/Pandawa.exe` on Windows, and the same one-file app for your own system elsewhere. Publishing a GitHub release builds `Pandawa.exe` on Windows and attaches it to the release.
 
 CI runs both on Linux and Windows for every push. Changes are listed in the [changelog](CHANGELOG.md).
 

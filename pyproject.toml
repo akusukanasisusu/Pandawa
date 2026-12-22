@@ -41,7 +41,7 @@ pandawa = "pandawa.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-pandawa = ["py.typed"]
+pandawa = ["py.typed", "web/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
